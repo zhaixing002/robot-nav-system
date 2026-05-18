@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useStore } from '../../store/useStore';
@@ -15,8 +15,15 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
   const controlsRef = useRef<OrbitControls | null>(null);
   const updateTf = useStore((s) => s.updateTf);
 
-  const generatePointCloud = useCallback((angleOffset: number) => {
+  const [isDarkMode, setIsDarkMode] = useState(
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+  const darkModeRef = useRef(isDarkMode);
+  useEffect(() => { darkModeRef.current = isDarkMode; }, [isDarkMode]);
+
+  const generatePointCloud = useCallback((angleOffset: number, darkMode?: boolean) => {
     if (!sceneRef.current) return;
+    const isDark = darkMode ?? true;
     const positions: number[] = [];
     const colors: number[] = [];
 
@@ -35,24 +42,31 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
 
         positions.push(x, y, z);
 
-        // Color based on distance
+        // Light blue point cloud
         const intensity = 1 - dist / 6;
-        colors.push(
-          0.2 + intensity * 0.8,
-          0.5 + intensity * 0.5,
-          1.0
-        );
+        const bright = 0.4 + intensity * 0.6;
+        if (isDark) {
+          colors.push(0.2 * bright, 0.5 * bright, 0.9 * bright);
+        } else {
+          colors.push(0.15 * bright, 0.4 * bright, 0.8 * bright);
+        }
       }
     }
 
     // Floor points
     for (let i = 0; i < 800; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const dist = Math.random() * 5;
-      const x = Math.cos(angle) * dist;
-      const z = Math.sin(angle) * dist;
+      const a = Math.random() * Math.PI * 2;
+      const d = Math.random() * 5;
+      const x = Math.cos(a) * d;
+      const z = Math.sin(a) * d;
       positions.push(x, -0.5, z);
-      colors.push(0.1, 0.3, 0.6);
+      // Floor points slightly darker blue
+      const floorBright = 0.2 + (1 - d / 5) * 0.3;
+      if (isDark) {
+        colors.push(0.15 * floorBright, 0.35 * floorBright, 0.7 * floorBright);
+      } else {
+        colors.push(0.1 * floorBright, 0.3 * floorBright, 0.6 * floorBright);
+      }
     }
 
     const geometry = new THREE.BufferGeometry();
@@ -60,11 +74,11 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
 
     const material = new THREE.PointsMaterial({
-      size: 0.04,
+      size: isDark ? 0.04 : 0.06,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
+      opacity: isDark ? 0.9 : 0.7,
+      blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
     });
 
     if (pointsRef.current) {
@@ -112,7 +126,7 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
     const container = containerRef.current;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0a1a);
+    scene.background = new THREE.Color(isDarkMode ? 0x0a0a1a : 0xe4e7ed);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 50);
@@ -135,13 +149,13 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
     controlsRef.current = controls;
 
     // Grid
-    const gridHelper = new THREE.GridHelper(12, 20, 0x1a5a8a, 0x0d3a5a);
+    const gridHelper = new THREE.GridHelper(12, 20, isDarkMode ? 0x1a5a8a : 0x8899bb, isDarkMode ? 0x0d3a5a : 0xbbccdd);
     scene.add(gridHelper);
 
     // Ambient light
-    const ambient = new THREE.AmbientLight(0x222244);
+    const ambient = new THREE.AmbientLight(isDarkMode ? 0x222244 : 0x8888aa, isDarkMode ? 1 : 0.8);
     scene.add(ambient);
-    const dirLight = new THREE.DirectionalLight(0x4488ff, 1);
+    const dirLight = new THREE.DirectionalLight(isDarkMode ? 0x4488ff : 0x88bbff, isDarkMode ? 1 : 0.8);
     dirLight.position.set(5, 10, 5);
     scene.add(dirLight);
 
@@ -178,7 +192,7 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
 
       angle += 0.008;
       if (isMapping) {
-        generatePointCloud(angle);
+        generatePointCloud(angle, darkModeRef.current);
         updateBeam(angle);
 
         // Update TF coordinates with varying values
@@ -229,6 +243,21 @@ const Radar3D: React.FC<{ isMapping: boolean }> = ({ isMapping }) => {
       }
     };
   }, [isMapping, generatePointCloud, updateBeam, updateTf]);
+
+  // React to system color scheme changes
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => {
+      setIsDarkMode(e.matches);
+      if (sceneRef.current) {
+        sceneRef.current.background = new THREE.Color(e.matches ? 0x0a0a1a : 0xe4e7ed);
+      }
+      // Regenerate point cloud with new theme colors
+      generatePointCloud(0, e.matches);
+    };
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, [generatePointCloud]);
 
   return (
     <div

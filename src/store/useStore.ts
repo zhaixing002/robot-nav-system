@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { MapInfo, Position, PathData, LocationCode, RobotInfo } from '../types';
+import type { MapInfo, Position, PathData, LocationCode, RobotInfo, NavPosition, SystemUser, RobotNavStatus } from '../types';
 
 interface AppState {
   // Auth
@@ -24,6 +24,7 @@ interface AppState {
   // Editor state
   currentMap: MapInfo | null;
   setCurrentMap: (map: MapInfo | null) => void;
+  updateMapName: (id: string, name: string) => void;
   selectedElementType: 'position' | 'path' | null;
   setSelectedElementType: (t: 'position' | 'path' | null) => void;
   positions: Position[];
@@ -49,6 +50,19 @@ interface AppState {
   tfZ: number;
   tfYaw: number;
   updateTf: (x: number, y: number, z: number, yaw: number) => void;
+
+  // Robot navigation status
+  robotStatus: RobotNavStatus;
+  updateTime: string;
+  setRobotStatus: (status: RobotNavStatus) => void;
+
+  // Navigation target positions
+  navPositions: NavPosition[];
+
+  // System users
+  systemUsers: SystemUser[];
+  addSystemUser: (user: SystemUser) => void;
+  deleteSystemUser: (id: string) => void;
 }
 
 // Load saved state
@@ -93,6 +107,11 @@ export const useStore = create<AppState>((set) => ({
   // Editor
   currentMap: null,
   setCurrentMap: (map) => set({ currentMap: map, selectedElementId: null }),
+  updateMapName: (id, name) =>
+    set((s) => ({
+      currentMap: s.currentMap?.id === id ? { ...s.currentMap, name } : s.currentMap,
+      mapList: s.mapList.map((m) => (m.id === id ? { ...m, name } : m)),
+    })),
   selectedElementType: null,
   setSelectedElementType: (t) => set({ selectedElementType: t }),
   positions: [],
@@ -123,9 +142,9 @@ export const useStore = create<AppState>((set) => ({
 
   // Robots
   robotList: [
-    { id: 'r1', name: 'Robot-001' },
-    { id: 'r2', name: 'Robot-002' },
-    { id: 'r3', name: 'Robot-003' },
+    { id: 'r1', name: 'GO-2-001' },
+    { id: 'r2', name: 'GO-2-002' },
+    { id: 'r3', name: 'GO2-RET1' },
   ],
 
   // TF
@@ -134,4 +153,29 @@ export const useStore = create<AppState>((set) => ({
   tfZ: 0,
   tfYaw: 0,
   updateTf: (x, y, z, yaw) => set({ tfX: x, tfY: y, tfZ: z, tfYaw: yaw }),
+
+  // Robot navigation
+  robotStatus: '空闲',
+  updateTime: '',
+  setRobotStatus: (status) => {
+    const now = new Date();
+    const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    set({ robotStatus: status, updateTime: timeStr });
+  },
+  navPositions: [
+    { id: 'np1', name: 'A点 - 原料区', x: 0, y: 0, z: 0 },
+    { id: 'np2', name: 'B点 - 加工区', x: 5, y: 3, z: 0 },
+    { id: 'np3', name: 'C点 - 包装区', x: 10, y: 5, z: 0 },
+    { id: 'np4', name: 'D点 - 仓库区', x: 8, y: 8, z: 0 },
+    { id: 'np5', name: 'E点 - 充电站', x: 2, y: 7, z: 0 },
+    { id: 'np6', name: 'F点 - 质检区', x: 12, y: 2, z: 0 },
+  ],
+
+  // System users
+  systemUsers: [
+    { id: 'su1', username: 'admin', password: 'admin123', role: '管理员', createdAt: '2025-01-01' },
+    { id: 'su2', username: 'operator', password: '123456', role: '操作员', createdAt: '2025-03-15' },
+  ],
+  addSystemUser: (user) => set((s) => ({ systemUsers: [...s.systemUsers, user] })),
+  deleteSystemUser: (id) => set((s) => ({ systemUsers: s.systemUsers.filter((u) => u.id !== id) })),
 }));

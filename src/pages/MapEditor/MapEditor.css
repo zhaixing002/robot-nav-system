@@ -1,5 +1,5 @@
 .editor-page {
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--color-bg-page);
@@ -9,173 +9,86 @@
   flex: 1;
   display: flex;
   overflow: hidden;
-}
-
-/* Left tree panel */
-.editor-tree {
-  width: 220px;
-  min-width: 220px;
-  background: var(--color-bg-tree);
-  border-right: 1px solid var(--color-border);
-  padding: 12px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.editor-tree-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.tree-back-btn {
-  width: 28px !important;
-  height: 28px !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px !important;
-  padding: 0 !important;
-  flex-shrink: 0;
-}
-
-.editor-tree-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.editor-tree-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-}
-
-/* Center area: toolbar + canvas */
-.editor-center {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.editor-toolbar {
-  padding: 10px 16px;
-  background: var(--color-bg-elevated);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.editor-toolbar .ant-btn {
-  font-size: 12px;
-  height: 30px;
-}
-
-.editor-toolbar .btn-save {
-  background: #52c41a;
-  border-color: #52c41a;
-  color: #fff;
-}
-.editor-toolbar .btn-save:hover:not(:disabled) {
-  background: #73d13d !important;
-  border-color: #73d13d !important;
-  color: #fff !important;
-}
-
-.editor-toolbar .btn-render {
-  background: #722ed1;
-  border-color: #722ed1;
-  color: #fff;
-}
-.editor-toolbar .btn-render:hover:not(:disabled) {
-  background: #9254de !important;
-  border-color: #9254de !important;
-  color: #fff !important;
-}
-
-.editor-draw-tools {
-  padding: 8px 16px;
-  background: var(--color-bg-toolbar);
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  gap: 8px;
-}
-
-.draw-btn-line.ant-btn-primary {
-  background: #52c41a !important;
-  border-color: #52c41a !important;
-}
-.draw-btn-curve.ant-btn-primary {
-  background: #fa8c16 !important;
-  border-color: #fa8c16 !important;
-}
-.draw-btn-code.ant-btn-primary {
-  background: #722ed1 !important;
-  border-color: #722ed1 !important;
-}
-
-.editor-canvas {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: var(--color-bg-canvas);
   min-height: 0;
 }
 
-.canvas-wrapper {
+/* ── Canvas area (fills middle) ── */
+.editor-canvas {
+  flex: 1;
   position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-/* Floating coordinate boxes */
-.coord-box {
-  position: absolute;
+  background: var(--color-bg-canvas);
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+}
+
+.canvas-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  min-height: 0;
+}
+
+/* ── Floating toolbar ── */
+.editor-float-bar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 6px 12px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.float-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.float-bar-icon {
+  font-size: 16px;
+}
+
+.float-bar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--color-border);
+  margin: 0 8px;
+  flex-shrink: 0;
+}
+
+.float-bar-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.float-bar-group .ant-btn {
   font-size: 11px;
-  line-height: 1.5;
-  pointer-events: none;
-  z-index: 10;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 4px;
 }
 
-.coord-tl {
-  top: 10px;
-  left: 10px;
+.float-bar-group .ant-btn-primary {
+  background: #1677ff;
+  border-color: #1677ff;
 }
 
-.coord-br {
-  bottom: 10px;
-  right: 10px;
-  text-align: right;
-}
-
-.coord-x {
-  color: rgba(100, 180, 255, 0.8);
-}
-
-.coord-y {
-  color: rgba(100, 255, 180, 0.7);
-}
-
-/* Right property panel */
+/* ── Right property panel ── */
 .editor-property {
   width: 200px;
   min-width: 200px;
@@ -186,16 +99,14 @@
 
 .property-panel {
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
 }
 
 .property-header {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   padding: 12px 12px 8px;
   border-bottom: 1px solid var(--color-border-light);
-  margin-bottom: 8px;
   color: var(--color-text-primary);
 }
 
@@ -210,6 +121,12 @@
 
 .property-form {
   padding: 0 12px 12px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.prop-form-position {
+  margin-bottom: 170px;
 }
 
 .property-form .ant-form-item {
@@ -221,7 +138,64 @@
   color: var(--color-text-secondary);
 }
 
-/* Map list item in modal */
+/* ── Property element list ── */
+.prop-elem-list {
+  padding: 0 8px 8px;
+}
+
+.prop-elem-section {
+  margin-bottom: 4px;
+}
+
+.prop-elem-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  padding: 6px 4px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.prop-elem-empty {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  padding: 4px;
+}
+
+.prop-elem-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  transition: all 0.15s;
+}
+
+.prop-elem-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-primary);
+}
+
+.prop-elem-item.active {
+  background: rgba(22, 119, 255, 0.15);
+  color: #1677ff;
+}
+
+.prop-elem-icon {
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.prop-form-divider {
+  height: 1px;
+  background: var(--color-border-light);
+  margin: 0 12px 8px;
+}
+
+/* ── Map list item in modal ── */
 .map-list-item {
   display: flex;
   align-items: center;

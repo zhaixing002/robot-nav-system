@@ -1,0 +1,181 @@
+/* ── Theme-aware variables ── */
+:root {
+  --sidebar-bg: #f5f7fa;
+  --header-bg: #ffffff;
+  --text-primary: rgba(0, 0, 0, 0.88);
+  --text-secondary: rgba(0, 0, 0, 0.45);
+  --hover-bg: rgba(0, 0, 0, 0.06);
+  --trigger-bg: #f5f7fa;
+  --trigger-hover-bg: #e8ecf1;
+  --border-color: rgba(0, 0, 0, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sidebar-bg: #001529;
+    --header-bg: #001529;
+    --text-primary: rgba(255, 255, 255, 0.85);
+    --text-secondary: rgba(255, 255, 255, 0.45);
+    --hover-bg: rgba(255, 255, 255, 0.08);
+    --trigger-bg: #001529;
+    --trigger-hover-bg: #002140;
+    --border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* ── Layout ── */
+.main-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+.main-header {
+  background: var(--header-bg) !important;
+  padding: 0 24px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-logo-icon {
+  font-size: 22px;
+  color: #1677ff;
+}
+
+.header-system-name {
+  color: var(--text-primary) !important;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.header-logout-btn:hover {
+  color: #ff4d4f;
+  background: var(--hover-bg);
+}
+
+/* ── Body: sidebar + content ── */
+.main-body {
+  flex: 1;
+}
+
+/* ── Sidebar ── */
+.main-sider {
+  background: var(--sidebar-bg) !important;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Scrollable menu area — pushes user info to bottom with a gap */
+.sider-scroll-area {
+  flex: 1;
+  height: 85vh;
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+
+.sider-menu {
+  border-inline-end: none !important;
+  padding-top: 4px;
+}
+
+.sider-menu .ant-menu-item {
+  margin: 2px 8px !important;
+  border-radius: 6px;
+  height: 38px !important;
+  line-height: 38px !important;
+}
+
+.sider-menu .ant-menu-item-selected {
+  background: #1677ff !important;
+  color: #fff !important;
+}
+
+.sider-menu .ant-menu-item:hover {
+  background: var(--hover-bg) !important;
+}
+
+.sider-menu .ant-menu-item-selected:hover {
+  background: #1677ff !important;
+}
+
+.sider-menu .ant-menu-item .ant-menu-item-icon {
+  font-size: 16px;
+}
+
+/* Collapse trigger on right edge */
+.sider-collapse-trigger {
+  position: absolute;
+  right: -12px;
+  top: 43%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--trigger-bg);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s;
+}
+
+.sider-collapse-trigger:hover {
+  color: var(--text-primary);
+  background: var(--trigger-hover-bg);
+}
+
+/* User info at bottom */
+.sider-user-bottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.sider-username {
+  color: var(--text-primary) !important;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+/* ── Content ── */
+.main-content {
+  background: transparent;
+  overflow-y: auto;
+  padding: 24px;
+}

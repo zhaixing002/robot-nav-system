@@ -2,7 +2,11 @@ import React from 'react';
 import { Button } from 'antd';
 import { ArrowUpOutlined, ArrowDownOutlined, ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
 
+const isDarkMode = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+
 const DirectionPad: React.FC = () => {
+  const dark = isDarkMode();
+
   const btnStyle: React.CSSProperties = {
     width: 48,
     height: 48,
@@ -10,13 +14,19 @@ const DirectionPad: React.FC = () => {
     alignItems: 'center',
     justifyContent: 'center',
     border: 'none',
-    background: 'rgba(255, 255, 255, 0.1)',
+    background: dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)',
     backdropFilter: 'blur(8px)',
-    color: '#fff',
+    color: dark ? '#fff' : '#333',
     fontSize: 18,
     borderRadius: 8,
     cursor: 'pointer',
     transition: 'all 0.2s',
+  };
+
+  const centerBtnStyle: React.CSSProperties = {
+    ...btnStyle,
+    background: dark ? 'rgba(22, 119, 255, 0.4)' : 'rgba(22, 119, 255, 0.15)',
+    border: `2px solid ${dark ? 'rgba(22, 119, 255, 0.6)' : 'rgba(22, 119, 255, 0.4)'}`,
   };
 
   return (
@@ -41,11 +51,7 @@ const DirectionPad: React.FC = () => {
         onMouseDown={() => console.log('Move Left')}
       />
       <Button
-        style={{
-          ...btnStyle,
-          background: 'rgba(22, 119, 255, 0.4)',
-          border: '2px solid rgba(22, 119, 255, 0.6)',
-        }}
+        style={centerBtnStyle}
         icon={<div style={{ width: 12, height: 12, borderRadius: '50%', background: '#1677ff' }} />}
       />
       <Button

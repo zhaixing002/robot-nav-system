@@ -3,6 +3,8 @@ export interface MapInfo {
   name: string;
   deviceType: string;
   createdAt: string;
+  upperSectionValue?: number;
+  lowerSectionValue?: number;
 }
 
 export interface Position {
@@ -51,3 +53,22 @@ export interface EditorElement {
   name: string;
   data: Position | PathData | LocationCode;
 }
+
+// Robot Management types
+export interface NavPosition {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface SystemUser {
+  id: string;
+  username: string;
+  password: string;
+  role: string;
+  createdAt: string;
+}
+
+export type RobotNavStatus = '空闲' | '导航中' | '急停' | '定位中' | '错误';

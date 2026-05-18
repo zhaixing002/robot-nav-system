@@ -1,24 +1,32 @@
 .mapping-page {
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  position: relative;
   background: var(--color-bg-page);
   color: var(--color-text-primary);
 }
 
+/* ── Floating toolbar ── */
 .mapping-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px;
+  padding: 8px 16px;
   background: var(--color-bg-elevated);
-  border-bottom: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
 }
 
 .mapping-toolbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
 }
 
 .mapping-toolbar .ant-btn {
@@ -27,60 +35,28 @@
   height: 30px;
 }
 
-.mapping-toolbar .back-btn {
-  width: 30px;
-  height: 30px !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px !important;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  color: var(--color-text-secondary);
-}
-
-.mapping-toolbar .back-btn:hover {
-  background: rgba(0, 0, 0, 0.1) !important;
-  border-color: var(--color-border) !important;
-  color: var(--color-text-primary) !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  .mapping-toolbar .back-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #e6edf3;
-  }
-  .mapping-toolbar .back-btn:hover {
-    background: rgba(255, 255, 255, 0.15) !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-    color: #fff !important;
-  }
-}
-
+/* ── Radar fills entire space ── */
 .mapping-radar-area {
   flex: 1;
-  padding: 16px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  min-height: 0;
 }
 
 .radar-container {
   width: 100%;
   height: 100%;
   position: relative;
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
-  border: 1px solid #30363d;
   background: #0a0a1a;
 }
 
+/* ── Overlays ── */
 .tf-overlay {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 60px;
+  left: 12px;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -118,13 +94,13 @@
 .dpad-overlay {
   position: absolute;
   bottom: 16px;
-  left: 16px;
+  left: 12px;
 }
 
 .mapping-status {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 60px;
+  right: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -150,12 +126,12 @@
   50% { opacity: 0.3; }
 }
 
-.mapping-footer {
-  padding: 16px 24px;
-  display: flex;
-  justify-content: center;
-  background: var(--color-bg-elevated);
-  border-top: 1px solid var(--color-border);
+/* ── Stop button — floating bottom center ── */
+.stop-overlay {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .stop-btn {
@@ -163,6 +139,7 @@
   height: 44px !important;
   font-size: 15px !important;
   border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .success-desc {
@@ -170,4 +147,34 @@
   font-size: 14px;
   display: block;
   margin-bottom: 24px;
+}
+
+/* ── Light mode overrides ── */
+@media (prefers-color-scheme: light) {
+  .radar-container {
+    background: #e4e7ed;
+  }
+
+  .tf-overlay {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .tf-title {
+    color: #1677ff;
+  }
+
+  .tf-label {
+    color: #666;
+  }
+
+  .tf-value {
+    color: #1a1a1a;
+  }
+
+  .mapping-status {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: #333;
+  }
 }

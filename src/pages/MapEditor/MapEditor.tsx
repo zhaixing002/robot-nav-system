@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Button, Tree, Modal, Select, Typography, Space, message, Empty } from 'antd';
+import { Button, Modal, Select, Typography, Space, message, Empty, Popconfirm, Input } from 'antd';
 import {
-  ArrowLeftOutlined, FolderOpenOutlined, SaveOutlined, DeleteOutlined, CloudDownloadOutlined,
+  FolderOpenOutlined, SaveOutlined, DeleteOutlined, CloudDownloadOutlined,
   ReloadOutlined, FileOutlined, ExperimentOutlined,
-  AimOutlined, EyeInvisibleOutlined, DashboardOutlined,
-  ClearOutlined, UndoOutlined,
-  MinusOutlined, DragOutlined, NodeIndexOutlined, DashOutlined,
+  AimOutlined, ClearOutlined, UndoOutlined,
+  MinusOutlined, DragOutlined,
+  DownloadOutlined, FileTextOutlined,
 } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../store/useStore';
 import MapCanvas2D from './MapCanvas2D';
 import PropertyPanel from './PropertyPanel';
@@ -16,75 +15,26 @@ import './MapEditor.css';
 const { Text } = Typography;
 
 const MapEditor: React.FC = () => {
-  const navigate = useNavigate();
   const {
     currentMap, setCurrentMap, mapList, setSelectedElementId,
-    setSelectedElementType, positions, paths, locationCodes,
-    addPosition, addPath, robotList,
+    setSelectedElementType, positions, paths,
+    addPosition, addPath, robotList, updateMapName,
   } = useStore();
 
   const [openMapModal, setOpenMapModal] = useState(false);
   const [distModalOpen, setDistModalOpen] = useState(false);
   const [selectedRobot, setSelectedRobot] = useState<string | undefined>(undefined);
-  const [drawMode, setDrawMode] = useState<'position' | 'line' | 'curve' | 'locationCode' | 'guideLine' | null>(null);
+  const [drawMode, setDrawMode] = useState<'position' | 'line' | 'curve' | null>(null);
+  const [resetViewKey, setResetViewKey] = useState(0);
 
-  // Tree data
-  const treeData = currentMap
-    ? [
-      {
-        title: currentMap.name,
-        key: 'root',
-        children: [
-          {
-            title: '位置',
-            key: 'positions',
-            children: positions.map((p) => ({
-              title: p.name,
-              key: p.id,
-              isLeaf: true,
-            })),
-          },
-          {
-            title: '路径',
-            key: 'paths',
-            children: paths.map((p) => ({
-              title: p.name,
-              key: p.id,
-              isLeaf: true,
-            })),
-          },
-          {
-            title: '定位码',
-            key: 'codes',
-            children: locationCodes.map((c) => ({
-              title: c.name,
-              key: c.id,
-              isLeaf: true,
-            })),
-          },
-        ],
-      },
-    ]
-    : [];
+  // Save map modal
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [saveMapName, setSaveMapName] = useState('');
 
-  const handleTreeSelect = (keys: React.Key[]) => {
-    const key = keys[0] as string;
-    if (!key || key === 'root' || key === 'positions' || key === 'paths' || key === 'codes') {
-      setSelectedElementId(null);
-      setSelectedElementType(null);
-      return;
-    }
-    // Check if it's a position or path
-    if (positions.some((p) => p.id === key)) {
-      setSelectedElementId(key);
-      setSelectedElementType('position');
-    } else if (paths.some((p) => p.id === key)) {
-      setSelectedElementId(key);
-      setSelectedElementType('path');
-    } else {
-      setSelectedElementId(key);
-    }
-  };
+  // File management
+  const [fileModalOpen, setFileModalOpen] = useState(false);
+  const [fileType, setFileType] = useState<'PGM' | 'PCD' | 'YAML' | 'CSV'>('PGM');
+  const [uploadedFiles, setUploadedFiles] = useState<{ name: string; type: string; date: string }[]>([]);
 
   const handleOpenMap = (mapId: string) => {
     const map = mapList.find((m) => m.id === mapId);
@@ -103,6 +53,39 @@ const MapEditor: React.FC = () => {
     setDistModalOpen(false);
   };
 
+  const handleSaveMap = () => {
+    if (!currentMap) return;
+    updateMapName(currentMap.id, saveMapName);
+    message.success('地图保存成功');
+    setSaveModalOpen(false);
+  };
+
+  const handleOpenSaveModal = () => {
+    if (!currentMap) return;
+    setSaveMapName(currentMap.name);
+    setSaveModalOpen(true);
+  };
+
+  const handleDeleteMap = () => {
+    setCurrentMap(null);
+    message.success('地图已删除');
+  };
+
+  const fileTypes: ('PGM' | 'PCD' | 'YAML' | 'CSV')[] = ['PGM', 'PCD', 'YAML', 'CSV'];
+  const typeLabels: Record<string, string> = { PGM: 'PGM', PCD: 'PCD', YAML: 'YAML', CSV: 'CSV' };
+
+  const handleUploadFile = () => {
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const fileName = `${fileType}_${dateStr}_${String(uploadedFiles.length + 1).padStart(2, '0')}.${fileType.toLowerCase()}`;
+    setUploadedFiles((prev) => [...prev, { name: fileName, type: fileType, date: dateStr }]);
+    message.success(`${fileType}文件上传成功`);
+  };
+
+  const handleDownloadFile = (fileName: string) => {
+    message.success(`正在下载: ${fileName}`);
+  };
+
   const handleDrawToolClick = (mode: typeof drawMode) => {
     if (drawMode === mode) {
       setDrawMode(null);
@@ -113,7 +96,6 @@ const MapEditor: React.FC = () => {
       message.info('请先打开地图');
       return;
     }
-    // Add a sample element
     const id = `${mode}_${Date.now()}`;
     if (mode === 'position') {
       addPosition({
@@ -143,115 +125,70 @@ const MapEditor: React.FC = () => {
         description: '',
       });
     }
-    message.success(`已添加${mode === 'position' ? '位置' : mode === 'line' ? '直线路径' : mode === 'curve' ? '曲线路径' : mode === 'locationCode' ? '定位码' : '辅助线'}`);
+    message.success(`已添加${mode === 'position' ? '位置' : mode === 'line' ? '直线路径' : '曲线路径'}`);
   };
 
   return (
     <div className="editor-page">
-      {/* Main content area */}
       <div className="editor-body">
-        {/* Left tree */}
-        <div className="editor-tree">
-          <div className="editor-tree-header">
-            <Button
-              className="tree-back-btn"
-              icon={<ArrowLeftOutlined />}
-              onClick={() => navigate('/')}
-            />
-            {currentMap && <div className="editor-tree-title">地图信息</div>}
-          </div>
-          {currentMap ? (
-            <>
-              <Tree
-                treeData={treeData}
-                defaultExpandAll
-                onSelect={handleTreeSelect}
-                showIcon
-              />
-            </>
-          ) : (
-            <div className="editor-tree-empty">
-              <Text type="secondary">请打开地图</Text>
+        {/* Canvas area with floating toolbar */}
+        <div className="editor-canvas">
+          {/* Floating toolbar */}
+          <div className="editor-float-bar">
+            <div className="float-bar-title">
+              <span className="float-bar-icon">🗺</span>
+              <span>地图编辑器</span>
             </div>
-          )}
-        </div>
-
-        {/* Center: toolbar + canvas */}
-        <div className="editor-center">
-          {/* Toolbar buttons */}
-          <div className="editor-toolbar">
-            <Space wrap>
-              <Button type="primary" icon={<FolderOpenOutlined />} onClick={() => setOpenMapModal(true)}>打开地图</Button>
-              <Button className="btn-save" icon={<SaveOutlined />} disabled={!currentMap}>保存地图</Button>
-              <Button danger icon={<DeleteOutlined />} disabled={!currentMap}>删除地图</Button>
-              <Button type="primary" icon={<CloudDownloadOutlined />} disabled={!currentMap} onClick={() => setDistModalOpen(true)}>下发地图</Button>
-              <Button icon={<ReloadOutlined />}>刷新地图</Button>
-              <Button icon={<FileOutlined />}>文件管理</Button>
-              <Button className="btn-render" icon={<ExperimentOutlined />}>渲染PCD</Button>
-              <Button icon={<AimOutlined />}>显示名称</Button>
-              <Button icon={<EyeInvisibleOutlined />}>隐藏定位码</Button>
-              <Button icon={<DashboardOutlined />}>隐藏辅助线</Button>
-              <Button icon={<NodeIndexOutlined />}>移动到目标点</Button>
-              <Button danger icon={<ClearOutlined />}>清除运动路径</Button>
-              <Button icon={<UndoOutlined />}>还原视图</Button>
-            </Space>
-          </div>
-
-          {/* Draw tools */}
-          <div className="editor-draw-tools">
-            <Button
-              type={drawMode === 'position' ? 'primary' : 'default'}
-              icon={<AimOutlined />}
-              onClick={() => handleDrawToolClick('position')}
-            >
-              位置
-            </Button>
-            <Button
-              type={drawMode === 'line' ? 'primary' : 'default'}
-              className={drawMode === 'line' ? 'draw-btn-line' : ''}
-              icon={<MinusOutlined />}
-              onClick={() => handleDrawToolClick('line')}
-            >
-              直线
-            </Button>
-            <Button
-              type={drawMode === 'curve' ? 'primary' : 'default'}
-              className={drawMode === 'curve' ? 'draw-btn-curve' : ''}
-              icon={<DragOutlined />}
-              onClick={() => handleDrawToolClick('curve')}
-            >
-              曲线
-            </Button>
-            <Button
-              type={drawMode === 'locationCode' ? 'primary' : 'default'}
-              className={drawMode === 'locationCode' ? 'draw-btn-code' : ''}
-              icon={<NodeIndexOutlined />}
-              onClick={() => handleDrawToolClick('locationCode')}
-            >
-              定位码
-            </Button>
-            <Button
-              type={drawMode === 'guideLine' ? 'primary' : 'default'}
-              icon={<DashOutlined />}
-              onClick={() => handleDrawToolClick('guideLine')}
-            >
-              辅助线
-            </Button>
+            <div className="float-bar-divider" />
+            <div className="float-bar-group">
+              <Button size="small" type="primary" icon={<FolderOpenOutlined />} onClick={() => setOpenMapModal(true)}>打开</Button>
+              <Button size="small" icon={<SaveOutlined />} disabled={!currentMap} onClick={handleOpenSaveModal}>保存</Button>
+              <Button size="small" icon={<CloudDownloadOutlined />} disabled={!currentMap} onClick={() => setDistModalOpen(true)}>下发</Button>
+            </div>
+            <div className="float-bar-divider" />
+            <div className="float-bar-group">
+              <Button size="small"
+                type={drawMode === 'position' ? 'primary' : 'default'}
+                icon={<AimOutlined />}
+                onClick={() => handleDrawToolClick('position')}
+              >位置</Button>
+              <Button size="small"
+                type={drawMode === 'line' ? 'primary' : 'default'}
+                icon={<MinusOutlined />}
+                onClick={() => handleDrawToolClick('line')}
+              >直线</Button>
+              <Button size="small"
+                type={drawMode === 'curve' ? 'primary' : 'default'}
+                icon={<DragOutlined />}
+                onClick={() => handleDrawToolClick('curve')}
+              >曲线</Button>
+            </div>
+            <div className="float-bar-divider" />
+            <div className="float-bar-group">
+              <Button size="small" icon={<ReloadOutlined />}>刷新</Button>
+              <Button size="small" icon={<ExperimentOutlined />}>PCD</Button>
+              <Button size="small" icon={<ClearOutlined />}>清除</Button>
+              <Button size="small" icon={<UndoOutlined />} onClick={() => setResetViewKey((k) => k + 1)}>还原</Button>
+            </div>
+            <div style={{ flex: 1 }} />
+            <div className="float-bar-divider" />
+            <div className="float-bar-group">
+              <Button size="small" icon={<FileOutlined />} onClick={() => setFileModalOpen(true)}>文件</Button>
+              <Popconfirm
+                title="确认删除此地图？"
+                onConfirm={handleDeleteMap}
+                okText="确认"
+                cancelText="取消"
+                disabled={!currentMap}
+              >
+                <Button size="small" danger icon={<DeleteOutlined />} disabled={!currentMap}>删除</Button>
+              </Popconfirm>
+            </div>
           </div>
 
           {/* Canvas */}
-          <div className="editor-canvas">
-            <div className="canvas-wrapper">
-              <MapCanvas2D />
-              <div className="coord-box coord-tl">
-                <span className="coord-x">X: 0.00</span>
-                <span className="coord-y">Y: 0.00</span>
-              </div>
-              <div className="coord-box coord-br">
-                <span className="coord-x">X: 20.00</span>
-                <span className="coord-y">Y: 20.00</span>
-              </div>
-            </div>
+          <div className="canvas-wrapper">
+            <MapCanvas2D key={resetViewKey} />
           </div>
         </div>
 
@@ -311,6 +248,89 @@ const MapEditor: React.FC = () => {
             options={robotList.map((r) => ({ label: r.name, value: r.id }))}
           />
         </div>
+      </Modal>
+
+      {/* Save Map Modal */}
+      <Modal
+        title="保存地图"
+        open={saveModalOpen}
+        onCancel={() => setSaveModalOpen(false)}
+        onOk={handleSaveMap}
+        okText="保存"
+        cancelText="取消"
+      >
+        <div style={{ margin: '16px 0' }}>
+          <Text strong>地图名称：</Text>
+          <Input
+            style={{ marginTop: 8 }}
+            value={saveMapName}
+            onChange={(e) => setSaveMapName(e.target.value)}
+          />
+        </div>
+      </Modal>
+
+      {/* File Management Modal */}
+      <Modal
+        title="文件管理"
+        open={fileModalOpen}
+        onCancel={() => setFileModalOpen(false)}
+        footer={null}
+        width={520}
+      >
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+          {fileTypes.map((t) => (
+            <Button
+              key={t}
+              type={fileType === t ? 'primary' : 'default'}
+              onClick={() => setFileType(t)}
+            >
+              {t}
+            </Button>
+          ))}
+        </div>
+        <Button
+          type="primary"
+          icon={<FileTextOutlined />}
+          onClick={handleUploadFile}
+          block
+          style={{ marginBottom: 16 }}
+        >
+          选择{typeLabels[fileType]}文件上传
+        </Button>
+        {uploadedFiles.length > 0 && (
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 8 }}>当前文件：</Text>
+            {uploadedFiles.map((f, idx) => (
+              <div
+                key={idx}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 12px',
+                  border: '1px solid var(--color-border-light)',
+                  borderRadius: 6,
+                  marginBottom: 6,
+                }}
+              >
+                <div>
+                  <Text>{f.name}</Text>
+                  <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{f.type} · {f.date}</div>
+                </div>
+                <Button
+                  type="link"
+                  icon={<DownloadOutlined />}
+                  onClick={() => handleDownloadFile(f.name)}
+                >
+                  下载
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+        {uploadedFiles.length === 0 && (
+          <Text type="secondary">暂无文件，请上传</Text>
+        )}
       </Modal>
     </div>
   );
